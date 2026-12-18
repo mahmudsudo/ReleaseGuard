@@ -67,7 +67,7 @@ function render() {
               <div class="recommendation">
                 <span class="rec-number">${String(index + 1).padStart(2,'0')}</span>
                 <div class="rec-content"><div class="rec-title-row"><h3>${escapeHtml(item.title)}</h3><span class="severity ${escapeHtml(item.severity)}">${escapeHtml(item.severity)}</span></div><p>${escapeHtml(item.detail)}</p><div class="issue-links">${item.issueKeys.map(key => `<a href="${escapeHtml(jiraBrowseUrl(key))}" target="_blank" rel="noopener noreferrer">${escapeHtml(key)}</a>`).join('')}</div></div>
-                ${item.severity === 'positive' ? '' : `<button class="icon-button create-task" data-title="${escapeHtml(item.title)}" data-detail="${escapeHtml(item.detail)}" aria-label="Create Jira task">↗</button>`}
+                ${item.severity === 'positive' || status === 'No data' ? '' : `<button class="icon-button create-task" data-title="${escapeHtml(item.title)}" data-detail="${escapeHtml(item.detail)}" aria-label="Create Jira task">↗</button>`}
               </div>`).join('')}
           </div>
         </article>
