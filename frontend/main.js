@@ -3,6 +3,7 @@ import './styles.css';
 
 const app = document.querySelector('#app');
 let projectKey = null;
+let siteUrl = '';
 let overview = null;
 let busy = false;
 
@@ -90,7 +91,11 @@ function render() {
     createTask(button.dataset.title, button.dataset.detail)));
 }
 
-function jiraBrowseUrl(issueKey) {\n  return siteUrl ? `${siteUrl.replace(/\\/$/, '')}/browse/${encodeURIComponent(issueKey)}` : '#';\n}\n\nfunction ratio(value, total) {
+function jiraBrowseUrl(issueKey) {
+  return siteUrl ? `${siteUrl.replace(/\/$/, '')}/browse/${encodeURIComponent(issueKey)}` : '#';
+}
+
+function ratio(value, total) {
   return total ? Math.round((value / total) * 100) : 0;
 }
 
@@ -128,7 +133,8 @@ async function createTask(summary, description) {
 async function start() {
   try {
     const context = await view.getContext();
-    projectKey = context?.extension?.project?.key || context?.jira?.project?.key || null;\n    siteUrl = context?.siteUrl || '';
+    projectKey = context?.extension?.project?.key || context?.jira?.project?.key || null;
+    siteUrl = context?.siteUrl || '';\n    siteUrl = context?.siteUrl || '';
     if (!projectKey) throw new Error('No Jira project context was found. Open ReleaseGuard from a Jira project page.');
     await loadOverview();
   } catch (error) {
