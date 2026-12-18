@@ -28,6 +28,17 @@ modules:
       actions:
         - get-release-overview
         - create-remediation-task
+      skills:
+        - release-readiness-review
+
+  rovo:skill:
+    - key: release-readiness-review
+      source:
+        dir: skills/release-readiness-review
+      dependencies:
+        tools:
+          - get-release-overview
+          - create-remediation-task
 
   rovo:mcp:
     - key: releaseguard-mcp
