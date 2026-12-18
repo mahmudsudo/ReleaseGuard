@@ -1,0 +1,24 @@
+{
+  "name": "releaseguard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Atlassian-native release readiness intelligence for Jira teams",
+  "scripts": {
+    "build": "vite build",
+    "test": "node --test",
+    "deploy": "forge deploy",
+    "install:forge": "forge install"
+  },
+  "dependencies": {
+    "@forge/api": "^6.0.0",
+    "@forge/bridge": "^4.6.0",
+    "@forge/resolver": "^1.6.0"
+  },
+  "devDependencies": {
+    "@forge/cli": "^12.0.0",
+    "vite": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
