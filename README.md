@@ -67,9 +67,9 @@ Open a Jira project and select **ReleaseGuard** from the project navigation. The
 
 The initial score starts at 100 and applies transparent penalties:
 
-- 15 points per unresolved blocker/high-priority issue.
+- 15 points per explicit unresolved blocker (Blocker priority, blocker label or blocker language).
 - 8 points per overdue open issue.
-- 5 points per additional high-priority open issue.
+- 5 points per high-priority open issue that is not already classified as a blocker.
 - 3 points for other risk-indicating open issues.
 
 The score is clamped between 0 and 100. Labels, priority, due dates, status and summary text are used as evidence. This is a triage aid, not a certification that a release is safe.
