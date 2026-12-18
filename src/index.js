@@ -17,30 +17,50 @@ function getProjectKey(req) {
 
 async function fetchProjectIssues(projectKey) {
   const jql = `project = "${projectKey.replace(/"/g, '\\"')}" ORDER BY priority DESC, updated DESC`;
-  const params = new URLSearchParams({
-    jql,
-    maxResults: '100',
-    fields: FIELDS
-  });
-  const response = await api.asApp().requestJira(
-    `/rest/api/3/search/jql?${params.toString()}`,
-    { headers: { Accept: 'application/json' } }
-  );
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`Jira issue search failed (${response.status}): ${detail.slice(0, 400)}`);
-  }
-  const data = await response.json();
+  const issues = [];
+  let nextPageToken = null;
+  let pages = 0;
+  let isTruncated = false;
+  let reportedTotal = null;
+
+  do {
+    const params = new URLSearchParams({
+      jql,
+      maxResults: '100',
+      fields: FIELDS
+    });
+    if (nextPageToken) params.set('nextPageToken', nextPageToken);
+
+    const response = await api.asApp().requestJira(
+      `/rest/api/3/search/jql?${params.toString()}`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`Jira issue search failed (${response.status}): ${detail.slice(0, 400)}`);
+    }
+    const data = await response.json();
+    issues.push(...(data.issues || []));
+    if (typeof data.total === 'number') reportedTotal = data.total;
+    nextPageToken = data.nextPageToken || null;
+    pages += 1;
+    if (nextPageToken && pages >= 5) {
+      isTruncated = true;
+      break;
+    }
+  } while (nextPageToken);
+
   return {
-    issues: data.issues || [],
-    total: typeof data.total === 'number' ? data.total : (data.issues || []).length
+    issues,
+    total: reportedTotal ?? (isTruncated ? null : issues.length),
+    truncated: isTruncated
   };
 }
 
 resolver.define('getReleaseOverview', async req => {
   const projectKey = getProjectKey(req);
   if (!projectKey) throw new Error('Open ReleaseGuard from a Jira project to analyze that project.');
-  const { issues, total } = await fetchProjectIssues(projectKey);
+  const { issues, total, truncated } = await fetchProjectIssues(projectKey);
   const analysis = analyzeIssues(issues);
   return {
     projectKey,
