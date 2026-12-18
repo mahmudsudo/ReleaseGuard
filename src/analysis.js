@@ -1,0 +1,108 @@
+const HIGH_PRIORITIES = new Set(['Highest', 'High', 'Blocker', 'Critical']);
+const BLOCKER_TERMS = /\\b(blocker|blocking|release[- ]?stopper|cannot ship|must fix before release)\\b/i;
+const RISK_TERMS = /\\b(security|data loss|migration|breaking change|regression|outage|payment failure)\\b/i;
+
+function daysOverdue(dateValue, now = new Date()) {
+  if (!dateValue) return 0;
+  const due = new Date(`${dateValue}T23:59:59`);
+  if (Number.isNaN(due.getTime()) || due >= now) return 0;
+  return Math.floor((now - due) / 86400000) + 1;
+}
+
+function isResolved(issue) {
+  return Boolean(issue?.fields?.resolution) ||
+    /done|closed|resolved/i.test(issue?.fields?.status?.name || '');
+}
+
+function classifyIssue(issue, now = new Date()) {
+  const fields = issue.fields || {};
+  const summary = fields.summary || '';
+  const labels = fields.labels || [];
+  const priority = fields.priority?.name || 'Unprioritized';
+  const overdueDays = isResolved(issue) ? 0 : daysOverdue(fields.duedate, now);
+  const blocker = !isResolved(issue) &&
+    (HIGH_PRIORITIES.has(priority) ||
+      labels.some(label => /blocker|release-blocker/i.test(label)) ||
+      BLOCKER_TERMS.test(summary));
+  const risk = !isResolved(issue) &&
+    (blocker || overdueDays > 0 || RISK_TERMS.test(summary));
+
+  return {
+    key: issue.key,
+    summary,
+    status: fields.status?.name || 'Unknown',
+    priority,
+    assignee: fields.assignee?.displayName || 'Unassigned',
+    dueDate: fields.duedate || null,
+    overdueDays,
+    blocker,
+    risk,
+    resolved: isResolved(issue),
+    issueType: fields.issuetype?.name || 'Issue',
+    labels
+  };
+}
+
+function analyzeIssues(issues = [], now = new Date()) {
+  const classified = issues.map(issue => classifyIssue(issue, now));
+  const open = classified.filter(issue => !issue.resolved);
+  const blockers = open.filter(issue => issue.blocker);
+  const overdue = open.filter(issue => issue.overdueDays > 0);
+  const risks = open.filter(issue => issue.risk);
+  const highRisk = open.filter(issue => HIGH_PRIORITIES.has(issue.priority));
+
+  const penalty = blockers.length * 15 +
+    overdue.length * 8 +
+    highRisk.length * 5 +
+    Math.max(0, risks.length - blockers.length - overdue.length) * 3;
+  const score = Math.max(0, Math.min(100, 100 - penalty));
+
+  const recommendations = [];
+  if (blockers.length) recommendations.push({
+    title: 'Resolve release blockers',
+    detail: `${blockers.length} high-priority or explicitly blocking issue(s) remain open.`,
+    severity: 'critical',
+    issueKeys: blockers.slice(0, 5).map(issue => issue.key)
+  });
+  if (overdue.length) recommendations.push({
+    title: 'Re-plan overdue work',
+    detail: `${overdue.length} open issue(s) have passed their due date.`,
+    severity: 'high',
+    issueKeys: overdue.slice(0, 5).map(issue => issue.key)
+  });
+  const unassigned = open.filter(issue => issue.assignee === 'Unassigned');
+  if (unassigned.length) recommendations.push({
+    title: 'Assign accountable owners',
+    detail: `${unassigned.length} open issue(s) have no assignee.`,
+    severity: 'medium',
+    issueKeys: unassigned.slice(0, 5).map(issue => issue.key)
+  });
+  if (!recommendations.length) recommendations.push({
+    title: 'Keep the release green',
+    detail: 'No obvious blockers or overdue issues were found in the issues returned by Jira.',
+    severity: 'positive',
+    issueKeys: []
+  });
+
+  return {
+    score,
+    status: score >= 85 ? 'Ready' : score >= 65 ? 'At risk' : 'Blocked',
+    totals: {
+      total: classified.length,
+      open: open.length,
+      resolved: classified.length - open.length,
+      blockers: blockers.length,
+      overdue: overdue.length,
+      highRisk: highRisk.length,
+      unassigned: unassigned.length
+    },
+    recommendations,
+    issues: classified.sort((a, b) =>
+      Number(b.blocker) - Number(a.blocker) ||
+      b.overdueDays - a.overdueDays ||
+      a.summary.localeCompare(b.summary)
+    )
+  };
+}
+
+module.exports = { analyzeIssues, classifyIssue, daysOverdue };
