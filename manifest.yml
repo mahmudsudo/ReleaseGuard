@@ -111,5 +111,4 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
-    - read:project:jira
     - read:jira-user
