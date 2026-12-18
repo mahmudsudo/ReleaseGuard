@@ -21,10 +21,16 @@ test('daysOverdue returns zero for missing and future due dates', () => {
   assert.equal(daysOverdue('2026-12-20', now), 0);
 });
 
-test('classifies a high priority unresolved issue as a blocker', () => {
+test('classifies high priority separately from explicit blockers', () => {
   const result = classifyIssue(issue('RG-1', { priority: { name: 'High' } }), now);
-  assert.equal(result.blocker, true);
+  assert.equal(result.blocker, false);
+  assert.equal(result.highPriority, true);
   assert.equal(result.resolved, false);
+});
+
+test('classifies an explicitly labelled release blocker', () => {
+  const result = classifyIssue(issue('RG-1', { labels: ['release-blocker'] }), now);
+  assert.equal(result.blocker, true);
 });
 
 test('resolved issues do not count as blockers or overdue', () => {
@@ -44,7 +50,8 @@ test('readiness score decreases when blockers and overdue work exist', () => {
     issue('RG-3', { duedate: '2026-12-01' })
   ], now);
   assert.ok(risky.score < clean.score);
-  assert.equal(risky.totals.blockers, 1);
+  assert.equal(risky.totals.blockers, 0);
+  assert.equal(risky.totals.highRisk, 1);
   assert.equal(risky.totals.overdue, 1);
 });
 
