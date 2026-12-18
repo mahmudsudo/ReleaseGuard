@@ -45,6 +45,20 @@ function classifyIssue(issue, now = new Date()) {
 
 function analyzeIssues(issues = [], now = new Date()) {
   const classified = issues.map(issue => classifyIssue(issue, now));
+  if (!classified.length) {
+    return {
+      score: null,
+      status: 'No data',
+      totals: { total: 0, open: 0, resolved: 0, blockers: 0, overdue: 0, highRisk: 0, unassigned: 0 },
+      recommendations: [{
+        title: 'No Jira work items found',
+        detail: 'Add or link work items to this project before assessing release readiness.',
+        severity: 'medium',
+        issueKeys: []
+      }],
+      issues: []
+    };
+  }
   const open = classified.filter(issue => !issue.resolved);
   const blockers = open.filter(issue => issue.blocker);
   const overdue = open.filter(issue => issue.overdueDays > 0);
