@@ -134,7 +134,7 @@ async function start() {
   try {
     const context = await view.getContext();
     projectKey = context?.extension?.project?.key || context?.jira?.project?.key || null;
-    siteUrl = context?.siteUrl || '';\n    siteUrl = context?.siteUrl || '';
+    siteUrl = context?.siteUrl || '';
     if (!projectKey) throw new Error('No Jira project context was found. Open ReleaseGuard from a Jira project page.');
     await loadOverview();
   } catch (error) {
