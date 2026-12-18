@@ -51,7 +51,7 @@ function render() {
         <article class="score-card">
           <div class="card-heading"><span>RELEASE READINESS</span><span class="status-pill ${tone}">${escapeHtml(status)}</span></div>
           <div class="score-row"><div class="score-ring ${tone}" style="--score:${score * 3.6}deg"><div><strong>${score}</strong><small>/100</small></div></div><div class="score-copy"><h2>${score >= 85 ? 'Looking good.' : score >= 65 ? 'Needs attention.' : 'Hold this release.'}</h2><p>${totals.blockers} blockers · ${totals.overdue} overdue · ${totals.highRisk} high priority</p></div></div>
-          <div class="score-foot"><span>Based on ${fetched} of ${totalAvailable} Jira issues</span>${truncated ? '<span class="warning-text">Showing first ${fetched}; more issues exist</span>' : ''}</div>
+          <div class="score-foot"><span>Based on ${fetched} of ${totalAvailable} Jira issues</span>${truncated ? `<span class="warning-text">Showing first ${fetched}; more issues exist</span>` : ''}</div>
         </article>
         <article class="metric-card"><span class="metric-label">OPEN ISSUES</span><strong>${totals.open}</strong><span class="metric-note">Across this project</span><span class="metric-icon">◷</span></article>
         <article class="metric-card danger"><span class="metric-label">RELEASE BLOCKERS</span><strong>${totals.blockers}</strong><span class="metric-note">Need immediate attention</span><span class="metric-icon">!</span></article>
