@@ -21,11 +21,12 @@ function classifyIssue(issue, now = new Date()) {
   const priority = fields.priority?.name || 'Unprioritized';
   const overdueDays = isResolved(issue) ? 0 : daysOverdue(fields.duedate, now);
   const blocker = !isResolved(issue) &&
-    (HIGH_PRIORITIES.has(priority) ||
+    (priority === 'Blocker' ||
       labels.some(label => /blocker|release-blocker/i.test(label)) ||
       BLOCKER_TERMS.test(summary));
+  const highPriority = !isResolved(issue) && HIGH_PRIORITIES.has(priority);
   const risk = !isResolved(issue) &&
-    (blocker || overdueDays > 0 || RISK_TERMS.test(summary));
+    (blocker || highPriority || overdueDays > 0 || RISK_TERMS.test(summary));
 
   return {
     key: issue.key,
@@ -36,6 +37,7 @@ function classifyIssue(issue, now = new Date()) {
     dueDate: fields.duedate || null,
     overdueDays,
     blocker,
+    highPriority,
     risk,
     resolved: isResolved(issue),
     issueType: fields.issuetype?.name || 'Issue',
@@ -63,12 +65,13 @@ function analyzeIssues(issues = [], now = new Date()) {
   const blockers = open.filter(issue => issue.blocker);
   const overdue = open.filter(issue => issue.overdueDays > 0);
   const risks = open.filter(issue => issue.risk);
-  const highRisk = open.filter(issue => HIGH_PRIORITIES.has(issue.priority));
+  const highRisk = open.filter(issue => issue.highPriority);
+  const highPriorityNonBlockers = highRisk.filter(issue => !issue.blocker);
 
   const penalty = blockers.length * 15 +
     overdue.length * 8 +
-    highRisk.length * 5 +
-    Math.max(0, risks.length - blockers.length - overdue.length) * 3;
+    highPriorityNonBlockers.length * 5 +
+    Math.max(0, risks.length - blockers.length - overdue.length - highPriorityNonBlockers.length) * 3;
   const score = Math.max(0, Math.min(100, 100 - penalty));
 
   const recommendations = [];
@@ -77,6 +80,12 @@ function analyzeIssues(issues = [], now = new Date()) {
     detail: `${blockers.length} high-priority or explicitly blocking issue(s) remain open.`,
     severity: 'critical',
     issueKeys: blockers.slice(0, 5).map(issue => issue.key)
+  });
+  if (highPriorityNonBlockers.length) recommendations.push({
+    title: 'Review high-priority work',
+    detail: `${highPriorityNonBlockers.length} high-priority issue(s) need explicit release-owner review.`,
+    severity: 'high',
+    issueKeys: highPriorityNonBlockers.slice(0, 5).map(issue => issue.key)
   });
   if (overdue.length) recommendations.push({
     title: 'Re-plan overdue work',
@@ -114,6 +123,7 @@ function analyzeIssues(issues = [], now = new Date()) {
     issues: classified.sort((a, b) =>
       Number(b.blocker) - Number(a.blocker) ||
       b.overdueDays - a.overdueDays ||
+      Number(b.highPriority) - Number(a.highPriority) ||
       a.summary.localeCompare(b.summary)
     )
   };
