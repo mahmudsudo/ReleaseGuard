@@ -65,8 +65,8 @@ resolver.define('getReleaseOverview', async req => {
   return {
     projectKey,
     fetched: issues.length,
-    totalAvailable: total,
-    truncated: total > issues.length,
+    totalAvailable: total ?? (truncated ? `${issues.length}+` : issues.length),
+    truncated,
     generatedAt: new Date().toISOString(),
     ...analysis
   };
