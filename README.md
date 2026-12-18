@@ -7,26 +7,29 @@ ReleaseGuard helps engineering teams understand whether a project is ready to sh
 ## Current capabilities
 
 - Jira project page built with Atlassian Forge Custom UI.
-- Live project issue retrieval from Jira Cloud.
-- Explainable readiness score based on open blockers, overdue work, priority and risk indicators.
-- Prioritized release recommendations with linked Jira issue keys.
-- Open-issue table with status, priority, owner, due date and risk classification.
-- Create remediation tasks directly in the current Jira project.
-- Unit tests for the risk-analysis engine.
+- Live Jira Cloud issue retrieval, with pagination up to 500 issues per analysis.
+- Explainable readiness score based on blockers, overdue work, priority and risk indicators.
+- Prioritized recommendations with the Jira issue keys supporting each finding.
+- Open-work table with status, priority, owner, due date and risk classification.
+- User-triggered creation of remediation tasks in the current Jira project.
+- Release Readiness Guide Rovo Agent for natural-language analysis.
+- ReleaseGuard MCP tools exposing release overview and remediation actions to compatible agents (Preview).
+- Automated unit tests and frontend build in GitHub Actions.
 
 ## Product principles
 
-1. **Evidence over vague AI claims.** Every finding is grounded in Jira issue data.
+1. **Evidence over vague AI claims.** Findings are grounded in Jira issue data returned by the connected workspace.
 2. **Explainable scoring.** The score is a transparent heuristic, not an opaque model prediction.
-3. **Human control.** ReleaseGuard creates suggested work items; it does not silently change issue status or ship code.
-4. **Least privilege.** The initial release requests Jira work/project read access and Jira work write access only for remediation tasks.
+3. **Human control.** ReleaseGuard suggests work; it does not silently transition issues, assign people or approve releases.
+4. **Least privilege.** Jira requests run as the current user and respect that user's permissions.
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
-- Atlassian Forge CLI
+- Atlassian Forge CLI 16.2 or newer
 - An Atlassian Cloud development site with Jira
+- Rovo enabled on the site to use the Agent and MCP capabilities
 
 ## Local setup
 
@@ -55,7 +58,7 @@ npm run build
 forge deploy
 ```
 
-Open a Jira project and select **ReleaseGuard** from the project navigation.
+Open a Jira project and select **ReleaseGuard** from the project navigation. The Rovo Agent appears in the site's Rovo experience after the app is deployed and installed.
 
 ## How the readiness score works
 
@@ -70,16 +73,18 @@ The score is clamped between 0 and 100. Labels, priority, due dates, status and 
 
 ## Current scope and limitations
 
-The first working integration is Jira Cloud, with a Rovo Agent and Rovo MCP actions for the same evidence-led analysis. Bitbucket pull-request checks, Confluence documentation coverage, historical trend analysis and configurable release windows are planned follow-on capabilities and are not represented as implemented in this version.
+The first integration is Jira Cloud. The dashboard and Rovo tools analyze the same Jira evidence. Bitbucket pull-request checks, Confluence documentation coverage, historical trend analysis and configurable release windows are planned follow-on capabilities and are not represented as implemented in this version.
 
-Jira search is capped at 100 issues per project in this initial release. Large-project pagination and configurable filters are planned.
+Each analysis retrieves up to five pages of 100 Jira issues. If more results remain, the response marks the result as truncated. Risk detection currently uses Jira priority, status, labels, due dates and summary text.
 
 ## Security
 
 - No API tokens or credentials are stored in source code.
-- Jira API calls are made through the current user's Forge context so the app respects that user's Jira permissions.
-- Remediation tasks are created only after a user clicks the corresponding action.
-- The readiness score is advisory and must be reviewed by the release owner.\n- Rovo MCP is a Preview capability; external client access must be enabled by a site or organization admin and requires user consent.
+- Jira API calls use Forge's current-user context so project permissions and issue security are respected.
+- Remediation tasks are created only after an explicit user action.
+- The Rovo Agent is instructed to retrieve evidence before making release claims and to create work only when requested.
+- The readiness score is advisory and must be reviewed by the release owner.
+- Rovo MCP is a Preview capability. External client access must be enabled by a site or organization admin and requires user consent.
 
 ## Tests
 
