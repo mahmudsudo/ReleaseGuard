@@ -8,7 +8,7 @@ modules:
       description: Release readiness intelligence for Jira projects
   function:
     - key: main
-      handler: src/index.handler
+      handler: index.handler
 
 resources:
   - key: main
