@@ -6,8 +6,9 @@
   "scripts": {
     "build": "vite build",
     "test": "node --test",
-    "deploy": "forge deploy",
-    "install:forge": "forge install"
+    "deploy": "npm run build && forge deploy",
+    "install:forge": "forge install",
+    "deploy:prod": "npm run build && forge deploy -e production"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",
