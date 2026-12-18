@@ -11,7 +11,8 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 }[char]));
 
 function scoreTone(score) {
-  if (score === null || score === undefined) return 'neutral';\n  return score >= 85 ? 'good' : score >= 65 ? 'warn' : 'bad';
+  if (score === null || score === undefined) return 'neutral';
+  return score >= 85 ? 'good' : score >= 65 ? 'warn' : 'bad';
 }
 
 function renderLoading(message = 'Analyzing Jira project…') {
