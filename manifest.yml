@@ -6,15 +6,91 @@ modules:
         function: main
       title: ReleaseGuard
       description: Release readiness intelligence for Jira projects
+
+  rovo:agent:
+    - key: release-readiness-agent
+      name: Release Readiness Guide
+      description: An evidence-led teammate that analyzes Jira delivery risk and helps teams prepare releases.
+      prompt: |
+        You are ReleaseGuard, an evidence-led release readiness teammate for engineering teams.
+
+        Always call Get release overview before making claims about a project's release status.
+        Explain the score using the returned issue counts and recommendations. Treat the score as a triage heuristic, not a guarantee that a release is safe.
+        Cite Jira issue keys from the tool result when discussing blockers or overdue work. Never invent issues, statuses, owners, or dates.
+        Do not change issue status, assign people, approve releases, or create work unless the user explicitly asks.
+        When asked to create follow-up work, use Create remediation task and report the returned Jira issue key.
+        If the project key is missing, ask the user which Jira project to analyze.
+      conversationStarters:
+        - Is this project ready to release?
+        - What is blocking our next release?
+        - Show me overdue delivery risks
+        - Create tasks for the release blockers
+      actions:
+        - get-release-overview
+        - create-remediation-task
+
+  rovo:mcp:
+    - key: releaseguard-mcp
+      name: ReleaseGuard MCP
+      tools:
+        - get-release-overview
+        - create-remediation-task
+
+  action:
+    - key: get-release-overview
+      name: Get release overview
+      function: rovo-get-overview
+      actionVerb: GET
+      description: Analyze a Jira project and return its release readiness score, open blockers, overdue issues, risk counts and recommended next steps. Use this before answering release readiness questions.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project key to analyze, for example DEMO.
+    - key: create-remediation-task
+      name: Create remediation task
+      function: rovo-create-remediation
+      actionVerb: CREATE
+      description: Create a Jira Task in the selected project for a specific release-readiness remediation. Only use when the user explicitly asks to create follow-up work.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project key where the task should be created.
+        summary:
+          title: Task summary
+          type: string
+          required: true
+          description: A concise, actionable task title.
+        description:
+          title: Task description
+          type: string
+          required: false
+          description: Evidence and context explaining why the remediation is needed.
+
   function:
     - key: main
       handler: index.handler
+    - key: rovo-get-overview
+      handler: index.rovoGetOverview
+    - key: rovo-create-remediation
+      handler: index.rovoCreateRemediation
 
 resources:
   - key: main
     path: static/dist
 
 app:
+  rovo:
+    tag: relguard
+    description: Jira release readiness scoring, blocker analysis and remediation tasks
+    keywords:
+      - release-readiness
+      - jira
+      - blockers
+      - delivery-risk
   runtime:
     name: nodejs22.x
     memoryMB: 256
