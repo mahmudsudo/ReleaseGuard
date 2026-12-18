@@ -1,0 +1,8 @@
+node_modules/
+static/dist/
+.atlassian/
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
