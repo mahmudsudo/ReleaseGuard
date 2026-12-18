@@ -13,7 +13,7 @@ ReleaseGuard helps engineering teams understand whether a project is ready to sh
 - Open-work table with status, priority, owner, due date and risk classification.
 - User-triggered creation of remediation tasks in the current Jira project.
 - Release Readiness Guide Rovo Agent for natural-language analysis.
-- ReleaseGuard MCP tools exposing release overview and remediation actions to compatible agents (Preview).
+- ReleaseGuard MCP tools exposing release overview and remediation actions to compatible agents (Preview).\n- A reusable Rovo skill that standardizes evidence-led release reviews.
 - Automated unit tests and frontend build in GitHub Actions.
 
 ## Product principles
