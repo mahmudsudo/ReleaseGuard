@@ -77,6 +77,17 @@ function render() {
           <div class="bar-row"><div><span>Open</span><strong>${totals.open}</strong></div><div class="bar"><i class="neutral" style="width:${ratio(totals.open, totals.total)}%"></i></div></div>
           <div class="bar-row"><div><span>Unassigned</span><strong>${totals.unassigned}</strong></div><div class="bar"><i class="warning" style="width:${ratio(totals.unassigned, totals.total)}%"></i></div></div>
           <div class="breakdown-note">Readiness is a heuristic based on issue priority, due dates, blockers and risk keywords. It is not a guarantee of release safety.</div>
+          <details class="methodology">
+            <summary>How the score is calculated</summary>
+            <ul>
+              <li>Starts at 100 points.</li>
+              <li>−15 per explicit unresolved blocker.</li>
+              <li>−8 per overdue open issue.</li>
+              <li>−5 per high-priority open issue that is not already a blocker.</li>
+              <li>−3 per other risk-indicating open issue.</li>
+            </ul>
+            <p>Independent signals can stack for the same issue. The score is advisory, not a release approval.</p>
+          </details>
         </article>
       </section>
       <section class="panel issue-panel">
