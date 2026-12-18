@@ -27,7 +27,7 @@ ReleaseGuard helps engineering teams understand whether a project is ready to sh
 
 - Node.js 20 or newer
 - npm
-- Atlassian Forge CLI 16.2 or newer
+- Atlassian Forge CLI 16.2 or newer (`npm install -g @forge/cli@16.2.0`)
 - An Atlassian Cloud development site with Jira
 - Rovo enabled on the site to use the Agent and MCP capabilities
 
@@ -46,6 +46,8 @@ The app must be registered to an Atlassian developer account before its first de
 ```bash
 forge login
 forge register
+forge lint
+npm run build
 forge deploy
 forge install
 ```
