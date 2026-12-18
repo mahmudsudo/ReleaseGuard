@@ -2,7 +2,7 @@ const api = require('@forge/api');
 const Resolver = require('@forge/resolver');
 const { analyzeIssues } = require('./analysis');
 
-const resolver = new Resolver.Resolver();
+const resolver = new Resolver();
 const FIELDS = [
   'summary', 'status', 'priority', 'assignee', 'duedate',
   'issuetype', 'labels', 'created', 'updated', 'resolution'
