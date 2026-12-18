@@ -1,0 +1,27 @@
+modules:
+  jira:projectPage:
+    - key: releaseguard-project-page
+      resource: main
+      resolver:
+        function: main
+      title: ReleaseGuard
+      description: Release readiness intelligence for Jira projects
+  function:
+    - key: main
+      handler: src/index.handler
+
+resources:
+  - key: main
+    path: static/dist
+
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:project:jira
