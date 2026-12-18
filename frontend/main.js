@@ -65,7 +65,7 @@ function render() {
             ${recommendations.map((item, index) => `
               <div class="recommendation">
                 <span class="rec-number">${String(index + 1).padStart(2,'0')}</span>
-                <div class="rec-content"><div class="rec-title-row"><h3>${escapeHtml(item.title)}</h3><span class="severity ${escapeHtml(item.severity)}">${escapeHtml(item.severity)}</span></div><p>${escapeHtml(item.detail)}</p><div class="issue-links">${item.issueKeys.map(key => `<span>${escapeHtml(key)}</span>`).join('')}</div></div>
+                <div class="rec-content"><div class="rec-title-row"><h3>${escapeHtml(item.title)}</h3><span class="severity ${escapeHtml(item.severity)}">${escapeHtml(item.severity)}</span></div><p>${escapeHtml(item.detail)}</p><div class="issue-links">${item.issueKeys.map(key => `<a href="${escapeHtml(jiraBrowseUrl(key))}" target="_blank" rel="noopener noreferrer">${escapeHtml(key)}</a>`).join('')}</div></div>
                 ${item.severity === 'positive' ? '' : `<button class="icon-button create-task" data-title="${escapeHtml(item.title)}" data-detail="${escapeHtml(item.detail)}" aria-label="Create Jira task">↗</button>`}
               </div>`).join('')}
           </div>
@@ -80,7 +80,7 @@ function render() {
       </section>
       <section class="panel issue-panel">
         <div class="section-heading"><div><p class="eyebrow">ATTENTION REQUIRED</p><h2>Open work items</h2><p class="muted small">Highest-risk issues are shown first.</p></div><span class="count">${visibleIssues.length}</span></div>
-        ${visibleIssues.length ? `<div class="table-wrap"><table><thead><tr><th>ISSUE</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th><th>DUE</th><th>RISK</th></tr></thead><tbody>${visibleIssues.map(issue => `<tr><td><span class="issue-key">${escapeHtml(issue.key)}</span><span class="issue-summary">${escapeHtml(issue.summary)}</span></td><td>${escapeHtml(issue.status)}</td><td><span class="priority">${escapeHtml(issue.priority)}</span></td><td>${escapeHtml(issue.assignee)}</td><td>${issue.dueDate ? escapeHtml(issue.dueDate) : '<span class="muted">—</span>'}</td><td>${issue.blocker ? '<span class="risk-tag critical">Blocker</span>' : issue.overdueDays ? `<span class="risk-tag high">${issue.overdueDays}d overdue</span>` : issue.risk ? '<span class="risk-tag medium">Review</span>' : '<span class="risk-tag low">Normal</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No open work items were returned by Jira.</div>'}
+        ${visibleIssues.length ? `<div class="table-wrap"><table><thead><tr><th>ISSUE</th><th>STATUS</th><th>PRIORITY</th><th>ASSIGNEE</th><th>DUE</th><th>RISK</th></tr></thead><tbody>${visibleIssues.map(issue => `<tr><td><a class="issue-key" href="${escapeHtml(jiraBrowseUrl(issue.key))}" target="_blank" rel="noopener noreferrer">${escapeHtml(issue.key)}</a><span class="issue-summary">${escapeHtml(issue.summary)}</span></td><td>${escapeHtml(issue.status)}</td><td><span class="priority">${escapeHtml(issue.priority)}</span></td><td>${escapeHtml(issue.assignee)}</td><td>${issue.dueDate ? escapeHtml(issue.dueDate) : '<span class="muted">—</span>'}</td><td>${issue.blocker ? '<span class="risk-tag critical">Blocker</span>' : issue.overdueDays ? `<span class="risk-tag high">${issue.overdueDays}d overdue</span>` : issue.risk ? '<span class="risk-tag medium">Review</span>' : '<span class="risk-tag low">Normal</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No open work items were returned by Jira.</div>'}
       </section>
       <footer><span>ReleaseGuard · Evidence-led release readiness</span><span>Data source: Jira Cloud</span></footer>
       <div id="toast" class="toast" role="status"></div>
@@ -90,7 +90,7 @@ function render() {
     createTask(button.dataset.title, button.dataset.detail)));
 }
 
-function ratio(value, total) {
+function jiraBrowseUrl(issueKey) {\n  return siteUrl ? `${siteUrl.replace(/\\/$/, '')}/browse/${encodeURIComponent(issueKey)}` : '#';\n}\n\nfunction ratio(value, total) {
   return total ? Math.round((value / total) * 100) : 0;
 }
 
@@ -128,7 +128,7 @@ async function createTask(summary, description) {
 async function start() {
   try {
     const context = await view.getContext();
-    projectKey = context?.extension?.project?.key || context?.jira?.project?.key || null;
+    projectKey = context?.extension?.project?.key || context?.jira?.project?.key || null;\n    siteUrl = context?.siteUrl || '';
     if (!projectKey) throw new Error('No Jira project context was found. Open ReleaseGuard from a Jira project page.');
     await loadOverview();
   } catch (error) {
