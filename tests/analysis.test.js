@@ -48,9 +48,10 @@ test('readiness score decreases when blockers and overdue work exist', () => {
   assert.equal(risky.totals.overdue, 1);
 });
 
-test('empty project returns a safe ready baseline', () => {
+test('empty project returns an explicit no-data state', () => {
   const result = analyzeIssues([], now);
-  assert.equal(result.score, 100);
+  assert.equal(result.score, null);
   assert.equal(result.totals.total, 0);
-  assert.equal(result.status, 'Ready');
+  assert.equal(result.status, 'No data');
+  assert.equal(result.recommendations[0].severity, 'medium');
 });
