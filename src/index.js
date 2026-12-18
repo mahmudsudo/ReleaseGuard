@@ -9,14 +9,20 @@ const FIELDS = [
 ].join(',');
 
 function getProjectKey(req) {
-  return req.payload?.projectKey ||
+  return String(
+    req.payload?.projectKey ||
     req.context?.extension?.project?.key ||
     req.context?.jira?.project?.key ||
-    null;
+    ''
+  ).trim().toUpperCase();
 }
 
 async function fetchProjectIssues(projectKey) {
-  const jql = `project = "${projectKey.replace(/"/g, '\\"')}" ORDER BY priority DESC, updated DESC`;
+  if (!/^[A-Z][A-Z0-9_]{1,19}$/.test(projectKey)) {
+    throw new Error('The Jira project key is invalid.');
+  }
+
+  const jql = `project = "${projectKey}" ORDER BY priority DESC, updated DESC`;
   const issues = [];
   let nextPageToken = null;
   let pages = 0;
@@ -31,7 +37,7 @@ async function fetchProjectIssues(projectKey) {
     });
     if (nextPageToken) params.set('nextPageToken', nextPageToken);
 
-    const response = await api.asApp().requestJira(
+    const response = await api.asUser().requestJira(
       `/rest/api/3/search/jql?${params.toString()}`,
       { headers: { Accept: 'application/json' } }
     );
@@ -57,26 +63,26 @@ async function fetchProjectIssues(projectKey) {
   };
 }
 
-resolver.define('getReleaseOverview', async req => {
-  const projectKey = getProjectKey(req);
-  if (!projectKey) throw new Error('Open ReleaseGuard from a Jira project to analyze that project.');
+async function getOverview(projectKey) {
+  if (!projectKey) throw new Error('A Jira project key is required.');
   const { issues, total, truncated } = await fetchProjectIssues(projectKey);
-  const analysis = analyzeIssues(issues);
   return {
     projectKey,
     fetched: issues.length,
     totalAvailable: total ?? (truncated ? `${issues.length}+` : issues.length),
     truncated,
     generatedAt: new Date().toISOString(),
-    ...analysis
+    ...analyzeIssues(issues)
   };
-});
+}
 
-resolver.define('createRemediationIssue', async req => {
-  const projectKey = getProjectKey(req);
-  const summary = String(req.payload?.summary || '').trim().slice(0, 240);
-  const description = String(req.payload?.description || '').trim().slice(0, 3000);
-  if (!projectKey) throw new Error('Project context is missing.');
+async function createRemediation(projectKey, summaryInput, descriptionInput) {
+  const summary = String(summaryInput || '').trim().slice(0, 240);
+  const description = String(descriptionInput || '').trim().slice(0, 3000);
+  if (!projectKey) throw new Error('A Jira project key is required.');
+  if (!/^[A-Z][A-Z0-9_]{1,19}$/.test(projectKey)) {
+    throw new Error('The Jira project key is invalid.');
+  }
   if (!summary) throw new Error('A remediation summary is required.');
 
   const body = {
@@ -95,7 +101,7 @@ resolver.define('createRemediationIssue', async req => {
       labels: ['releaseguard', 'release-readiness']
     }
   };
-  const response = await api.asApp().requestJira('/rest/api/3/issue', {
+  const response = await api.asUser().requestJira('/rest/api/3/issue', {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
@@ -110,12 +116,33 @@ resolver.define('createRemediationIssue', async req => {
     id: created.id,
     browseUrl: `/browse/${created.key}`
   };
+}
+
+resolver.define('getReleaseOverview', async req => {
+  const projectKey = getProjectKey(req);
+  if (!projectKey) throw new Error('Open ReleaseGuard from a Jira project to analyze that project.');
+  return getOverview(projectKey);
+});
+
+resolver.define('createRemediationIssue', async req => {
+  const projectKey = getProjectKey(req);
+  return createRemediation(projectKey, req.payload?.summary, req.payload?.description);
 });
 
 resolver.define('healthCheck', async () => ({
   ok: true,
   service: 'ReleaseGuard',
-  version: '0.1.0'
+  version: '0.2.0'
 }));
+
+exports.rovoGetOverview = async ({ payload = {} }) =>
+  getOverview(String(payload.projectKey || '').trim().toUpperCase());
+
+exports.rovoCreateRemediation = async ({ payload = {} }) =>
+  createRemediation(
+    String(payload.projectKey || '').trim().toUpperCase(),
+    payload.summary,
+    payload.description
+  );
 
 exports.handler = resolver.getDefinitions();
