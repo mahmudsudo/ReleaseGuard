@@ -70,16 +70,16 @@ The score is clamped between 0 and 100. Labels, priority, due dates, status and 
 
 ## Current scope and limitations
 
-The first working integration is Jira Cloud. Bitbucket pull-request checks, Confluence documentation coverage, historical trend analysis, configurable release windows and AI-provider integrations are planned follow-on capabilities and are not represented as implemented in this version.
+The first working integration is Jira Cloud, with a Rovo Agent and Rovo MCP actions for the same evidence-led analysis. Bitbucket pull-request checks, Confluence documentation coverage, historical trend analysis and configurable release windows are planned follow-on capabilities and are not represented as implemented in this version.
 
 Jira search is capped at 100 issues per project in this initial release. Large-project pagination and configurable filters are planned.
 
 ## Security
 
 - No API tokens or credentials are stored in source code.
-- Jira API calls are made through Forge's app context.
+- Jira API calls are made through the current user's Forge context so the app respects that user's Jira permissions.
 - Remediation tasks are created only after a user clicks the corresponding action.
-- The readiness score is advisory and must be reviewed by the release owner.
+- The readiness score is advisory and must be reviewed by the release owner.\n- Rovo MCP is a Preview capability; external client access must be enabled by a site or organization admin and requires user consent.
 
 ## Tests
 
