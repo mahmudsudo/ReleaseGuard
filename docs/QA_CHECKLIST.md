@@ -15,7 +15,7 @@ Run this checklist on a Jira Cloud development site after `forge deploy` and `fo
 
 Create a test project with representative issues, then verify:
 
-- [ ] A High/Highest priority unresolved issue is surfaced as a blocker.
+- [ ] A High/Highest priority unresolved issue is surfaced as high-priority risk; only explicit Blocker priority, blocker labels or blocker language count as blockers.
 - [ ] An issue with a due date in the past is marked overdue.
 - [ ] An unassigned issue increments the unassigned count and creates a recommendation.
 - [ ] An issue with a resolved status or resolution is excluded from open blockers.
