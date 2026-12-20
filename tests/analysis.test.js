@@ -62,3 +62,11 @@ test('empty project returns an explicit no-data state', () => {
   assert.equal(result.status, 'No data');
   assert.equal(result.recommendations[0].severity, 'medium');
 });
+
+test('classifies blocker and risk keywords in summaries', () => {
+  const blocker = classifyIssue(issue('RG-4', { summary: 'Release blocker: migration cannot ship' }), now);
+  assert.equal(blocker.blocker, true);
+  const risk = classifyIssue(issue('RG-5', { summary: 'Payment failure regression needs review' }), now);
+  assert.equal(risk.risk, true);
+  assert.equal(risk.blocker, false);
+});
