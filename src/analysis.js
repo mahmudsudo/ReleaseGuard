@@ -1,6 +1,6 @@
 const HIGH_PRIORITIES = new Set(['Highest', 'High', 'Blocker', 'Critical']);
-const BLOCKER_TERMS = /\\b(blocker|blocking|release[- ]?stopper|cannot ship|must fix before release)\\b/i;
-const RISK_TERMS = /\\b(security|data loss|migration|breaking change|regression|outage|payment failure)\\b/i;
+const BLOCKER_TERMS = /\b(blocker|blocking|release[- ]?stopper|cannot ship|must fix before release)\b/i;
+const RISK_TERMS = /\b(security|data loss|migration|breaking change|regression|outage|payment failure)\b/i;
 
 function daysOverdue(dateValue, now = new Date()) {
   if (!dateValue) return 0;
