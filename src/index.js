@@ -1,4 +1,5 @@
 const api = require('@forge/api');
+const { route } = api;
 const resolverModule = require('@forge/resolver');
 const Resolver = resolverModule.default || resolverModule;
 const { analyzeIssues } = require('./analysis');
@@ -31,15 +32,12 @@ async function fetchProjectIssues(projectKey) {
   let reportedTotal = null;
 
   do {
-    const params = new URLSearchParams({
-      jql,
-      maxResults: '100',
-      fields: FIELDS
-    });
-    if (nextPageToken) params.set('nextPageToken', nextPageToken);
+    const searchRoute = nextPageToken
+      ? route`/rest/api/3/search/jql?jql=${jql}&maxResults=100&fields=${FIELDS}&nextPageToken=${nextPageToken}`
+      : route`/rest/api/3/search/jql?jql=${jql}&maxResults=100&fields=${FIELDS}`;
 
     const response = await api.asUser().requestJira(
-      `/rest/api/3/search/jql?${params.toString()}`,
+      searchRoute,
       { headers: { Accept: 'application/json' } }
     );
     if (!response.ok) {
@@ -102,7 +100,7 @@ async function createRemediation(projectKey, summaryInput, descriptionInput) {
       labels: ['releaseguard', 'release-readiness']
     }
   };
-  const response = await api.asUser().requestJira('/rest/api/3/issue', {
+  const response = await api.asUser().requestJira(route`/rest/api/3/issue`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
