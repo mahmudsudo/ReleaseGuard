@@ -1,5 +1,6 @@
 const api = require('@forge/api');
-const Resolver = require('@forge/resolver');
+const resolverModule = require('@forge/resolver');
+const Resolver = resolverModule.default || resolverModule;
 const { analyzeIssues } = require('./analysis');
 
 const resolver = new Resolver();
